@@ -1,0 +1,2835 @@
+
+
+
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚔️ WAR ZONE - Müharibə Texnologiyaları</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" href="WAR.png" type="image/x-icon">
+    <style>
+        :root {
+            --war-red: #ff0a0a;
+            --war-orange: #ff6600;
+            --war-yellow: #ffcc00;
+            --war-dark: #0a0a0a;
+            --war-green: #00ff41;
+            --neon-blue: #00f0ff;
+            --steel: #2a3a4a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--war-dark);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb {
+            background: var(--war-red);
+            border-radius: 4px;
+            box-shadow: 0 0 10px var(--war-red);
+        }
+
+        /* Preloader */
+        #preloader {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1s ease;
+        }
+
+        #preloader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            color: var(--war-red);
+            text-transform: uppercase;
+            letter-spacing: 10px;
+            animation: glitch 0.5s infinite;
+        }
+
+        .loader-bar {
+            width: 300px;
+            height: 4px;
+            background: #333;
+            margin-top: 20px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loader-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--war-red), var(--war-orange), var(--war-yellow));
+            width: 0%;
+            animation: loadBar 3s ease forwards;
+            box-shadow: 0 0 20px var(--war-red);
+        }
+
+        @keyframes loadBar {
+            to { width: 100%; }
+        }
+
+        /* Canvas Background */
+        #warCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #explosionCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 9998;
+            pointer-events: none;
+        }
+
+        /* Navbar */
+        .war-navbar {
+            background: rgba(10, 10, 10, 0.95) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 2px solid var(--war-red);
+            padding: 10px 0;
+            z-index: 1000;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            box-shadow: 0 5px 30px rgba(255, 10, 10, 0.3);
+        }
+
+        .war-navbar .navbar-brand {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: var(--war-red) !important;
+            text-shadow: 0 0 20px var(--war-red), 0 0 40px var(--war-red);
+            letter-spacing: 3px;
+        }
+
+        .war-navbar .nav-link {
+            font-family: 'Orbitron', monospace;
+            color: #ccc !important;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 0 10px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .war-navbar .nav-link:hover {
+            color: var(--war-red) !important;
+            text-shadow: 0 0 15px var(--war-red);
+        }
+
+        .war-navbar .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--war-red);
+            transition: width 0.3s;
+            box-shadow: 0 0 10px var(--war-red);
+        }
+
+        .war-navbar .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(0,0,0,0.9), rgba(30,0,0,0.9));
+        }
+
+        .hero-bg-video {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(255, 0, 0, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(255, 100, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(255, 200, 0, 0.05) 0%, transparent 50%);
+            animation: heroPulse 5s ease-in-out infinite;
+        }
+
+        @keyframes heroPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--war-red), var(--war-orange), var(--war-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            animation: glitch 3s infinite;
+            position: relative;
+            line-height: 1.1;
+        }
+
+        .hero-title::before,
+        .hero-title::after {
+            content: 'WAR ZONE';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--war-red), var(--war-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-title::before {
+            animation: glitchTop 1s infinite;
+            clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+        }
+
+        .hero-title::after {
+            animation: glitchBottom 1.5s infinite;
+            clip-path: polygon(0 67%, 100% 67%, 100% 100%, 0 100%);
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            91% { transform: translate(-2px, 2px); }
+            92% { transform: translate(2px, -2px); }
+            93% { transform: translate(-1px, 1px); }
+        }
+
+        @keyframes glitchTop {
+            0%, 90%, 100% { transform: translate(0); }
+            91% { transform: translate(3px, 0); }
+            92% { transform: translate(-3px, 0); }
+        }
+
+        @keyframes glitchBottom {
+            0%, 90%, 100% { transform: translate(0); }
+            91% { transform: translate(-3px, 0); }
+            92% { transform: translate(3px, 0); }
+        }
+
+        .hero-subtitle {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            color: var(--neon-blue);
+            letter-spacing: 15px;
+            margin-top: 20px;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px var(--neon-blue);
+            animation: flicker 4s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+            20%, 24%, 55% { opacity: 0.5; }
+        }
+
+        .hero-desc {
+            font-size: 1.1rem;
+            color: #888;
+            max-width: 600px;
+            margin: 30px auto;
+            letter-spacing: 2px;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--war-red);
+            text-shadow: 0 0 20px var(--war-red);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        /* War Button */
+        .war-btn {
+            display: inline-block;
+            padding: 15px 50px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--war-red), #cc0000);
+            border: 2px solid var(--war-red);
+            border-radius: 0;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: crosshair;
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+        }
+
+        .war-btn:hover {
+            background: var(--war-orange);
+            border-color: var(--war-orange);
+            color: #000;
+            transform: scale(1.05);
+            box-shadow: 0 0 40px var(--war-orange);
+        }
+
+        .war-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: btnShine 3s infinite;
+        }
+
+        @keyframes btnShine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .war-btn-outline {
+            background: transparent;
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+        }
+
+        .war-btn-outline:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 40px var(--neon-blue);
+        }
+
+        /* Section Styles */
+        .war-section {
+            position: relative;
+            z-index: 1;
+            padding: 100px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #fff;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title span {
+            color: var(--war-red);
+            text-shadow: 0 0 20px var(--war-red);
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 3px;
+            background: var(--war-red);
+            margin: 15px auto 0;
+            box-shadow: 0 0 15px var(--war-red);
+        }
+
+        .section-subtitle {
+            color: #666;
+            font-size: 1rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+
+        /* Radar Section Background */
+        .radar-bg {
+            background: 
+                radial-gradient(circle at center, rgba(0, 255, 65, 0.03) 0%, transparent 50%),
+                linear-gradient(180deg, #000 0%, #0a0a0a 100%);
+        }
+
+        /* Product Cards */
+        .weapon-card {
+            background: linear-gradient(145deg, #111, #1a1a1a);
+            border: 1px solid #222;
+            border-radius: 0;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+            margin-bottom: 30px;
+            cursor: crosshair;
+        }
+
+        .weapon-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(255,0,0,0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .weapon-card:hover::before {
+            opacity: 1;
+        }
+
+        .weapon-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: var(--war-red);
+            box-shadow: 
+                0 20px 60px rgba(255, 10, 10, 0.3),
+                0 0 100px rgba(255, 10, 10, 0.1),
+                inset 0 0 60px rgba(255, 10, 10, 0.05);
+        }
+
+        .weapon-card-image {
+            height: 250px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .weapon-card-image .weapon-icon {
+            font-size: 5rem;
+            color: var(--war-red);
+            text-shadow: 0 0 30px var(--war-red);
+            transition: all 0.5s;
+            animation: weaponFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes weaponFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        .weapon-card:hover .weapon-icon {
+            transform: scale(1.3) rotate(5deg);
+            color: var(--war-orange);
+            text-shadow: 0 0 50px var(--war-orange);
+        }
+
+        .weapon-card-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(transparent, #111);
+        }
+
+        .weapon-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 5px 15px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            z-index: 2;
+        }
+
+        .badge-danger {
+            background: var(--war-red);
+            color: #fff;
+            animation: badgePulse 2s infinite;
+        }
+
+        .badge-warning {
+            background: var(--war-orange);
+            color: #000;
+        }
+
+        .badge-classified {
+            background: #333;
+            color: var(--war-green);
+            border: 1px solid var(--war-green);
+            animation: badgePulse 1.5s infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .weapon-card-body {
+            padding: 25px;
+            position: relative;
+        }
+
+        .weapon-card-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .weapon-card-category {
+            font-size: 0.75rem;
+            color: var(--war-red);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .weapon-card-desc {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .weapon-specs {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 10, 10, 0.05);
+            border: 1px solid #222;
+        }
+
+        .spec-item {
+            text-align: center;
+        }
+
+        .spec-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--war-red);
+        }
+
+        .spec-label {
+            font-size: 0.65rem;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .weapon-price {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--war-green);
+            text-shadow: 0 0 15px var(--war-green);
+        }
+
+        .weapon-price-old {
+            font-size: 1rem;
+            color: #555;
+            text-decoration: line-through;
+            margin-left: 10px;
+        }
+
+        /* Power Bar */
+        .power-bar {
+            height: 4px;
+            background: #222;
+            margin: 10px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .power-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--war-green), var(--war-yellow), var(--war-red));
+            transition: width 1.5s ease;
+            box-shadow: 0 0 10px var(--war-red);
+        }
+
+        /* Technology Section */
+        .tech-section {
+            background: linear-gradient(180deg, #0a0a0a, #000, #0a0a0a);
+            position: relative;
+        }
+
+        .tech-card {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid #1a1a1a;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s;
+            height: 100%;
+        }
+
+        .tech-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+            transition: left 0.5s;
+        }
+
+        .tech-card:hover::before {
+            left: 100%;
+        }
+
+        .tech-card:hover {
+            border-color: var(--neon-blue);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 240, 255, 0.1);
+        }
+
+        .tech-icon {
+            font-size: 3rem;
+            color: var(--neon-blue);
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px var(--neon-blue);
+            transition: all 0.5s;
+        }
+
+        .tech-card:hover .tech-icon {
+            transform: scale(1.2) rotateY(180deg);
+            color: var(--war-red);
+            text-shadow: 0 0 30px var(--war-red);
+        }
+
+        .tech-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .tech-desc {
+            color: #555;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, transparent, var(--war-red), transparent);
+            box-shadow: 0 0 10px var(--war-red);
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: flex-end;
+            padding: 20px 40px 20px 0;
+            width: 50%;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+            margin-left: 50%;
+            padding: 20px 0 20px 40px;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: var(--war-red);
+            border-radius: 50%;
+            right: -8px;
+            top: 30px;
+            box-shadow: 0 0 20px var(--war-red);
+            animation: dotPulse 2s infinite;
+        }
+
+        .timeline-item:nth-child(even)::after {
+            left: -8px;
+            right: auto;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { box-shadow: 0 0 10px var(--war-red); }
+            50% { box-shadow: 0 0 30px var(--war-red), 0 0 60px var(--war-red); }
+        }
+
+        .timeline-content {
+            background: #111;
+            border: 1px solid #222;
+            padding: 25px;
+            max-width: 400px;
+            transition: all 0.3s;
+        }
+
+        .timeline-content:hover {
+            border-color: var(--war-red);
+            box-shadow: 0 10px 30px rgba(255, 10, 10, 0.2);
+        }
+
+        .timeline-year {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            color: var(--war-red);
+            font-weight: 700;
+        }
+
+        .timeline-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            color: #fff;
+            margin: 10px 0;
+            text-transform: uppercase;
+        }
+
+        .timeline-desc {
+            color: #555;
+            font-size: 0.85rem;
+        }
+
+        /* War Stats Dashboard */
+        .dashboard-section {
+            background: #050505;
+            border-top: 1px solid #1a1a1a;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .dash-card {
+            background: linear-gradient(145deg, #0d0d0d, #1a1a1a);
+            border: 1px solid #222;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .dash-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--war-red), var(--war-orange));
+        }
+
+        .dash-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 10, 10, 0.15);
+        }
+
+        .dash-icon {
+            font-size: 2.5rem;
+            color: var(--war-red);
+            margin-bottom: 15px;
+        }
+
+        .dash-number {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .dash-label {
+            color: #555;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 5px;
+        }
+
+        /* Gallery */
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #111, #1a1a1a);
+            border: 1px solid #222;
+            margin-bottom: 30px;
+            cursor: crosshair;
+            transition: all 0.5s;
+        }
+
+        .gallery-item:hover {
+            border-color: var(--war-red);
+            box-shadow: 0 0 50px rgba(255, 10, 10, 0.2);
+        }
+
+        .gallery-item .gallery-icon {
+            font-size: 4rem;
+            color: #333;
+            transition: all 0.5s;
+        }
+
+        .gallery-item:hover .gallery-icon {
+            color: var(--war-red);
+            transform: scale(1.5) rotate(10deg);
+            text-shadow: 0 0 40px var(--war-red);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            padding: 30px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.95));
+            transition: bottom 0.5s;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            bottom: 0;
+        }
+
+        /* Contact Section */
+        .contact-section {
+            background: linear-gradient(135deg, #0a0a0a, #111);
+        }
+
+        .war-form .form-control {
+            background: #111;
+            border: 1px solid #222;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            padding: 15px;
+            border-radius: 0;
+            transition: all 0.3s;
+        }
+
+        .war-form .form-control:focus {
+            background: #0d0d0d;
+            border-color: var(--war-red);
+            box-shadow: 0 0 20px rgba(255, 10, 10, 0.2);
+            color: #fff;
+        }
+
+        .war-form .form-control::placeholder {
+            color: #444;
+        }
+
+        .war-form label {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.75rem;
+            color: var(--war-red);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        /* Footer */
+        .war-footer {
+            background: #000;
+            border-top: 2px solid var(--war-red);
+            padding: 60px 0 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--war-red);
+            text-shadow: 0 0 20px var(--war-red);
+        }
+
+        .footer-links a {
+            color: #555;
+            text-decoration: none;
+            display: block;
+            margin: 8px 0;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--war-red);
+            padding-left: 10px;
+        }
+
+        .footer-social a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            border: 1px solid #333;
+            color: #555;
+            margin: 0 5px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .footer-social a:hover {
+            background: var(--war-red);
+            border-color: var(--war-red);
+            color: #fff;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 10, 10, 0.3);
+        }
+
+        /* Scanning Line */
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--war-green), transparent);
+            z-index: 9999;
+            animation: scanMove 8s linear infinite;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        @keyframes scanMove {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        /* Vignette Effect */
+        .vignette {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.8) 100%);
+            z-index: 9997;
+            pointer-events: none;
+        }
+
+        /* Click Explosion */
+        .click-explosion {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--war-red);
+            pointer-events: none;
+            z-index: 99999;
+            animation: clickBoom 0.5s ease-out forwards;
+        }
+
+        @keyframes clickBoom {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+                box-shadow: 0 0 10px var(--war-red), 0 0 20px var(--war-orange);
+            }
+            100% {
+                transform: scale(5);
+                opacity: 0;
+                box-shadow: 0 0 50px var(--war-red), 0 0 100px var(--war-orange);
+            }
+        }
+
+        /* Marquee Warning */
+        .war-marquee {
+            background: var(--war-red);
+            color: #000;
+            padding: 8px 0;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marqueeScroll 20s linear infinite;
+        }
+
+        @keyframes marqueeScroll {
+            0% { transform: translateX(100vw); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Sound Button */
+        .sound-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 10, 10, 0.2);
+            border: 2px solid var(--war-red);
+            color: var(--war-red);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 9999;
+            transition: all 0.3s;
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+        }
+
+        .sound-toggle:hover {
+            background: var(--war-red);
+            color: #fff;
+            box-shadow: 0 0 30px var(--war-red);
+        }
+
+        /* Radar Animation */
+        .radar-container {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            border: 2px solid var(--war-green);
+            position: relative;
+            margin: 0 auto;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.2);
+        }
+
+        .radar-line {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50%;
+            height: 2px;
+            background: var(--war-green);
+            transform-origin: left center;
+            animation: radarSpin 3s linear infinite;
+            box-shadow: 0 0 15px var(--war-green);
+        }
+
+        .radar-line::after {
+            content: '';
+            position: absolute;
+            top: -60px;
+            left: 0;
+            width: 125px;
+            height: 125px;
+            background: conic-gradient(from 0deg, transparent, rgba(0, 255, 65, 0.3));
+            transform-origin: left center;
+        }
+
+        @keyframes radarSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .radar-ring {
+            position: absolute;
+            border: 1px solid rgba(0, 255, 65, 0.2);
+            border-radius: 50%;
+        }
+
+        .radar-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: var(--war-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--war-green);
+            animation: radarDotPulse 2s infinite;
+        }
+
+        @keyframes radarDotPulse {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        /* Nuclear Counter */
+        .nuke-counter {
+            font-family: 'Orbitron', monospace;
+            font-size: 4rem;
+            color: var(--war-red);
+            text-shadow: 0 0 30px var(--war-red);
+            text-align: center;
+            padding: 20px;
+            border: 2px solid var(--war-red);
+            background: rgba(255, 10, 10, 0.05);
+            display: inline-block;
+        }
+
+        /* Shake Animation */
+        .screen-shake {
+            animation: screenShake 0.5s ease;
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0); }
+            10% { transform: translate(-5px, -5px); }
+            20% { transform: translate(5px, 5px); }
+            30% { transform: translate(-5px, 5px); }
+            40% { transform: translate(5px, -5px); }
+            50% { transform: translate(-3px, -3px); }
+            60% { transform: translate(3px, 3px); }
+            70% { transform: translate(-2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            90% { transform: translate(-1px, -1px); }
+        }
+
+        /* Typing Effect */
+        .typing-text {
+            font-family: 'Orbitron', monospace;
+            color: var(--war-green);
+            border-right: 2px solid var(--war-green);
+            padding-right: 5px;
+            animation: blink 0.7s infinite;
+            display: inline-block;
+        }
+
+        @keyframes blink {
+            0%, 100% { border-color: var(--war-green); }
+            50% { border-color: transparent; }
+        }
+
+        /* Parallax Sections */
+        .parallax-section {
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* War Map */
+        .war-map {
+            background: #0a0a0a;
+            border: 1px solid #222;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 3px;
+        }
+
+        .map-cell {
+            aspect-ratio: 1;
+            background: #111;
+            border: 1px solid #1a1a1a;
+            transition: all 0.3s;
+            cursor: crosshair;
+        }
+
+        .map-cell:hover {
+            background: var(--war-red);
+            box-shadow: 0 0 15px var(--war-red);
+        }
+
+        .map-cell.active {
+            background: rgba(255, 10, 10, 0.3);
+            border-color: var(--war-red);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .hero-subtitle { font-size: 0.8rem; letter-spacing: 5px; }
+            .section-title { font-size: 2rem; }
+            .hero-stats { gap: 20px; }
+            .stat-number { font-size: 1.5rem; }
+            .timeline::before { left: 20px; }
+            .timeline-item { width: 100%; padding-left: 50px; padding-right: 0; }
+            .timeline-item:nth-child(even) { margin-left: 0; padding-left: 50px; }
+            .timeline-item::after { left: 12px; right: auto; }
+            .timeline-item:nth-child(even)::after { left: 12px; }
+            .nuke-counter { font-size: 2rem; }
+        }
+
+        /* Smoke Effect */
+        .smoke {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(100,100,100,0.3), transparent);
+            border-radius: 50%;
+            filter: blur(30px);
+            animation: smokeRise 5s ease-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes smokeRise {
+            0% { transform: translateY(0) scale(1); opacity: 0.5; }
+            100% { transform: translateY(-200px) scale(3); opacity: 0; }
+        }
+
+        /* Warning Stripes */
+        .warning-stripes {
+            height: 10px;
+            background: repeating-linear-gradient(
+                45deg,
+                var(--war-yellow),
+                var(--war-yellow) 10px,
+                #000 10px,
+                #000 20px
+            );
+        }
+
+        /* Missile Animation */
+        .missile-fly {
+            animation: missileFly 3s ease-in-out infinite;
+        }
+
+        @keyframes missileFly {
+            0% { transform: translateX(-100px) translateY(50px) rotate(-30deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateX(100px) translateY(-50px) rotate(-30deg); opacity: 0; }
+        }
+
+        /* EKG Line */
+        .ekg-line {
+            width: 100%;
+            height: 60px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .ekg-line svg {
+            position: absolute;
+            animation: ekgScroll 3s linear infinite;
+        }
+
+        @keyframes ekgScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Order Modal */
+        .modal-war .modal-content {
+            background: #111;
+            border: 2px solid var(--war-red);
+            border-radius: 0;
+        }
+
+        .modal-war .modal-header {
+            border-bottom: 1px solid #222;
+        }
+
+        .modal-war .modal-footer {
+            border-top: 1px solid #222;
+        }
+
+        .modal-war .btn-close {
+            filter: invert(1);
+        }
+
+        /* Countdown Timer */
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .countdown-item {
+            background: #111;
+            border: 1px solid var(--war-red);
+            padding: 20px 25px;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .countdown-number {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--war-red);
+            text-shadow: 0 0 15px var(--war-red);
+        }
+
+        .countdown-label {
+            font-size: 0.7rem;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* HUD corners */
+        .hud-corners {
+            position: relative;
+        }
+
+        .hud-corners::before,
+        .hud-corners::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-color: var(--war-red);
+            border-style: solid;
+        }
+
+        .hud-corners::before {
+            top: -2px; left: -2px;
+            border-width: 2px 0 0 2px;
+        }
+
+        .hud-corners::after {
+            bottom: -2px; right: -2px;
+            border-width: 0 2px 2px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="loader-text">SİSTEM YÜKLƏNIR</div>
+        <div class="loader-bar">
+            <div class="loader-bar-fill"></div>
+        </div>
+        <div style="margin-top: 20px; color: #333; font-family: 'Orbitron', monospace; font-size: 0.7rem; letter-spacing: 3px;">
+            ⚠ MÜHARİBƏ ZONASI GİRİŞ İCAZƏSİ ⚠
+        </div>
+    </div>
+
+    <!-- Background Canvas -->
+    <canvas id="warCanvas"></canvas>
+    <canvas id="explosionCanvas"></canvas>
+
+    <!-- Scan Line Effect -->
+    <div class="scan-line"></div>
+
+    <!-- Vignette -->
+    <div class="vignette"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg war-navbar">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-crosshairs"></i> WAR ZONE
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" style="border-color: var(--war-red);">
+                <i class="fas fa-bars" style="color: var(--war-red);"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#home"><i class="fas fa-home"></i> Ana Səhifə</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#weapons"><i class="fas fa-bomb"></i> Silahlar</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tech"><i class="fas fa-microchip"></i> Texnologiya</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#gallery"><i class="fas fa-images"></i> Qalereya</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#timeline"><i class="fas fa-clock"></i> Tarixçə</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact"><i class="fas fa-envelope"></i> Əlaqə</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Warning Marquee -->
+    <div class="war-marquee" style="margin-top: 76px;">
+        <div class="marquee-content">
+            ⚠ DİQQƏT: MÜHARİBƏ ZONASI — YALNIZ SƏLAHİYYƏTLİ ŞƏXSLƏR — TƏHLÜKƏSİZLİK SEVİYYƏSİ: MAKSİMUM — SİSTEM AKTİV — RADAR İŞLƏYİR — SİLAH SİSTEMLƏRİ HAZIR — HƏDƏF TƏYİN EDİLİB — ⚠ DİQQƏT: MÜHARİBƏ ZONASI — YALNIZ SƏLAHİYYƏTLİ ŞƏXSLƏR —
+        </div>
+    </div>
+
+    <!-- Warning Stripes -->
+    <div class="warning-stripes"></div>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+        <div class="hero-bg-video"></div>
+        <div class="hero-content">
+            <div style="font-family: 'Orbitron', monospace; font-size: 0.8rem; color: var(--war-green); letter-spacing: 5px; margin-bottom: 20px;">
+                ▶ SİSTEM ONLİNE | TƏHLÜKƏSİZLİK: AKTİV
+            </div>
+            <h1 class="hero-title">WAR ZONE</h1>
+            <p class="hero-subtitle">Müharibə Texnologiyaları Mərkəzi</p>
+            <p class="hero-desc">
+                Ən son hərbi texnologiyalar, müdafiə sistemləri və strateji silah platformaları.
+                Gələcəyin müharibə meydanını formalaşdırırıq.
+            </p>
+
+            <!-- Typing Effect -->
+            <div style="margin: 20px 0;">
+                <span style="color: var(--war-green); font-family: 'Orbitron', monospace; font-size: 0.8rem;">root@warzone:~$ </span>
+                <span class="typing-text" id="typingText"></span>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <a href="#weapons" class="war-btn" onclick="playSound('explosion')">
+                    <i class="fas fa-rocket"></i> SİLAHLARA BAX
+                </a>
+                <a href="#tech" class="war-btn war-btn-outline" style="margin-left: 15px;" onclick="playSound('click')">
+                    <i class="fas fa-microchip"></i> TEXNOLOGİYA
+                </a>
+            </div>
+
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number" data-count="1547">0</div>
+                    <div class="stat-label">Silah Sistemi</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" data-count="89">0</div>
+                    <div class="stat-label">Ölkə</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" data-count="256">0</div>
+                    <div class="stat-label">Missiya</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" data-count="99">0</div>
+                    <div class="stat-label">Dəqiqlik %</div>
+                </div>
+            </div>
+
+            <!-- Countdown -->
+            <div style="margin-top: 50px;">
+                <div style="font-family: 'Orbitron', monospace; color: var(--war-red); font-size: 0.8rem; letter-spacing: 5px; margin-bottom: 15px;">
+                    ⚠ NÖVBƏTİ MİSSİYAYA QALAN VAXT
+                </div>
+                <div class="countdown">
+                    <div class="countdown-item">
+                        <div class="countdown-number" id="countDays">00</div>
+                        <div class="countdown-label">Gün</div>
+                    </div>
+                    <div class="countdown-item">
+                        <div class="countdown-number" id="countHours">00</div>
+                        <div class="countdown-label">Saat</div>
+                    </div>
+                    <div class="countdown-item">
+                        <div class="countdown-number" id="countMins">00</div>
+                        <div class="countdown-label">Dəqiqə</div>
+                    </div>
+                    <div class="countdown-item">
+                        <div class="countdown-number" id="countSecs">00</div>
+                        <div class="countdown-label">Saniyə</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="warning-stripes"></div>
+
+    <!-- Dashboard Stats -->
+    <section class="war-section dashboard-section">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="dash-card hud-corners">
+                        <div class="dash-icon"><i class="fas fa-rocket"></i></div>
+                        <div class="dash-number" data-count="342">0</div>
+                        <div class="dash-label">Raket Sistemi</div>
+                        <div class="power-bar"><div class="power-bar-fill" style="width: 85%;"></div></div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="dash-card hud-corners">
+                        <div class="dash-icon"><i class="fas fa-atom"></i></div>
+                        <div class="dash-number" data-count="18">0</div>
+                        <div class="dash-label">Nüvə Başlığı</div>
+                        <div class="power-bar"><div class="power-bar-fill" style="width: 95%;"></div></div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="dash-card hud-corners">
+                        <div class="dash-icon"><i class="fas fa-fighter-jet"></i></div>
+                        <div class="dash-number" data-count="127">0</div>
+                        <div class="dash-label">Döyüş Təyyarəsi</div>
+                        <div class="power-bar"><div class="power-bar-fill" style="width: 70%;"></div></div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="dash-card hud-corners">
+                        <div class="dash-icon"><i class="fas fa-satellite"></i></div>
+                        <div class="dash-number" data-count="56">0</div>
+                        <div class="dash-label">Kəşfiyyat Peyki</div>
+                        <div class="power-bar"><div class="power-bar-fill" style="width: 60%;"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weapons Section -->
+    <section class="war-section" id="weapons" style="background: linear-gradient(180deg, #050505, #0a0a0a);">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">SİLAH <span>SİSTEMLƏRİ</span></h2>
+                <p class="section-subtitle">Ən güclü hərbi avadanlıqlar</p>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="text-center mb-5">
+                <button class="war-btn" style="padding: 10px 25px; font-size: 0.7rem; margin: 5px;" onclick="filterWeapons('all'); playSound('click')">HAMISI</button>
+                <button class="war-btn war-btn-outline" style="padding: 10px 25px; font-size: 0.7rem; margin: 5px;" onclick="filterWeapons('rocket'); playSound('click')">RAKETLƏR</button>
+                <button class="war-btn war-btn-outline" style="padding: 10px 25px; font-size: 0.7rem; margin: 5px;" onclick="filterWeapons('nuclear'); playSound('click')">NÜVƏ</button>
+                <button class="war-btn war-btn-outline" style="padding: 10px 25px; font-size: 0.7rem; margin: 5px;" onclick="filterWeapons('gun'); playSound('click')">ODLU SİLAH</button>
+                <button class="war-btn war-btn-outline" style="padding: 10px 25px; font-size: 0.7rem; margin: 5px;" onclick="filterWeapons('vehicle'); playSound('click')">NƏQLIYYAT</button>
+            </div>
+
+            <div class="row" id="weaponsGrid">
+                <!-- Weapon 1 -->
+                <div class="col-lg-4 col-md-6 weapon-item" data-category="rocket">
+                    <div class="weapon-card" onclick="playSound('explosion')">
+                        <div class="weapon-card-image" style="background: linear-gradient(135deg, #1a0000, #0a0a0a);">
+                            <i class="fas fa-rocket weapon-icon"></i>
+                            <span class="weapon-badge badge-danger">YENİ</span>
+                        </div>
+                        <div class="weapon-card-body">
+                            <div class="weapon-card-category">Ballistik Raket</div>
+                            <h3 class="weapon-card-title">THUNDERBOLT X-90</h3>
+                            <p class="weapon-card-desc">Qitələrarası ballistik raket. 15,000 km mənzil, hipersonik sürət, çox başlıqlı hücum sistemi.</p>
+                            <div class="weapon-specs">
+                                <div class="spec-item">
+                                    <div class="spec-value">15K</div>
+                                    <div class="spec-label">Mənzil (km)</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value">M20</div>
+                                    <div class="spec-label">Sürət</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value">500</div>
+                                    <div class="spec-label">Yük (kq)</div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="weapon-price">$2.5M</span>
+                                    <span class="weapon-price-old">$3.2M</span>
+                                </div>
+                                <button class="war-btn" style="padding: 8px 20px; font-size: 0.7rem;" onclick="event.stopPropagation(); orderWeapon('THUNDERBOLT X-90'); playSound('explosion')">
+                                    <i class="fas fa-shopping-cart"></i> SİFARİŞ
+                                </button>
+                            </div>
+                            <div class="power-bar mt-3">
+                                <div class="power-bar-fill" style="width: 95%;"></div>
+                            </div>
+                            <small style="color: #444; font-size: 0.7rem;">Güc: 95/100</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weapon 2 -->
+                <div class="col-lg-4 col-md-6 weapon-item" data-category="nuclear">
+                    <div class="weapon-card" onclick="playSound('explosion')">
+                        <div class="weapon-card-image" style="background: linear-gradient(135deg, #1a1a00, #0a0a0a);">
+                            <i class="fas fa-atom weapon-icon" style="color: var(--war-yellow);"></i>
+                            <span class="weapon-badge badge-classified">GİZLİ</span>
+                        </div>
+                        <div class="weapon-card-body">
+                            <div class="weapon-card-category" style="color: var(--war-yellow);">Nüvə Silahı</div>
+                            <h3 class="weapon-card-title">ATOM FURY MK-III</h3>
+                            <p class="weapon-card-desc">Yeni nəsil taktiki nüvə başlığı. Dəqiq hədəfləmə, minimal yan təsir, maksimum dağıdıcı güc.</p>
+                            <div class="weapon-specs">
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--war-yellow);">50KT</div>
+                                    <div class="spec-label">Güc</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--war-yellow);">5km</div>
+                                    <div class="spec-label">Radius</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--war-yellow);">99%</div>
+                                    <div class="spec-label">Dəqiqlik</div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="weapon-price">$15M</span>
+                                </div>
+                                <button class="war-btn" style="padding: 8px 20px; font-size: 0.7rem; background: var(--war-yellow); color: #000;" onclick="event.stopPropagation(); orderWeapon('ATOM FURY MK-III'); playSound('nuke')">
+                                    <i class="fas fa-radiation"></i> SİFARİŞ
+                                </button>
+                            </div>
+                            <div class="power-bar mt-3">
+                                <div class="power-bar-fill" style="width: 100%;"></div>
+                            </div>
+                            <small style="color: #444; font-size: 0.7rem;">Güc: 100/100 | ⚠ MAKSİMUM TƏHLÜKƏ</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weapon 3 -->
+                <div class="col-lg-4 col-md-6 weapon-item" data-category="gun">
+                    <div class="weapon-card" onclick="playSound('gunshot')">
+                        <div class="weapon-card-image" style="background: linear-gradient(135deg, #001a0a, #0a0a0a);">
+                            <i class="fas fa-crosshairs weapon-icon" style="color: var(--war-green);"></i>
+                            <span class="weapon-badge badge-warning">POPULYAR</span>
+                        </div>
+                        <div class="weapon-card-body">
+                            <div class="weapon-card-category" style="color: var(--war-green);">Snayper Tüfəngi</div>
+                            <h3 class="weapon-card-title">SHADOW STRIKE SR-50</h3>
+                            <p class="weapon-card-desc">Ultra dəqiq snayper sistemi. 3km effektiv mənzil, termal görüntüləmə, süni intellekt hədəfləmə.</p>
+                            <div class="weapon-specs">
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--war-green);">3km</div>
+                                    <div class="spec-label">Mənzil</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--war-green);">.50</div>
+                                    <div class="spec-label">Kalibre</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--war-green);">AI</div>
+                                    <div class="spec-label">Hədəfləmə</div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="weapon-price">$85K</span>
+                                    <span class="weapon-price-old">$120K</span>
+                                </div>
+                                <button class="war-btn" style="padding: 8px 20px; font-size: 0.7rem; background: var(--war-green); border-color: var(--war-green); color: #000;" onclick="event.stopPropagation(); orderWeapon('SHADOW STRIKE SR-50'); playSound('gunshot')">
+                                    <i class="fas fa-bullseye"></i> SİFARİŞ
+                                </button>
+                            </div>
+                            <div class="power-bar mt-3">
+                                <div class="power-bar-fill" style="width: 75%;"></div>
+                            </div>
+                            <small style="color: #444; font-size: 0.7rem;">Güc: 75/100</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weapon 4 -->
+                <div class="col-lg-4 col-md-6 weapon-item" data-category="vehicle">
+                    <div class="weapon-card" onclick="playSound('click')">
+                        <div class="weapon-card-image" style="background: linear-gradient(135deg, #0a0a1a, #0a0a0a);">
+                            <i class="fas fa-fighter-jet weapon-icon" style="color: var(--neon-blue);"></i>
+                            <span class="weapon-badge badge-danger">SON MODEL</span>
+                        </div>
+                        <div class="weapon-card-body">
+                            <div class="weapon-card-category" style="color: var(--neon-blue);">Döyüş Təyyarəsi</div>
+                            <h3 class="weapon-card-title">PHANTOM F-77</h3>
+                            <p class="weapon-card-desc">6-cı nəsil stealth döyüş təyyarəsi. Mach 3 sürət, pilotsuz rejim, plazma qalxanı texnologiyası.</p>
+                            <div class="weapon-specs">
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--neon-blue);">M3</div>
+                                    <div class="spec-label">Sürət</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--neon-blue);">GEN6</div>
+                                    <div class="spec-label">Nəsil</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--neon-blue);">AI</div>
+                                    <div class="spec-label">Pilot</div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="weapon-price">$120M</span>
+                                </div>
+                                <button class="war-btn war-btn-outline" style="padding: 8px 20px; font-size: 0.7rem;" onclick="event.stopPropagation(); orderWeapon('PHANTOM F-77'); playSound('click')">
+                                    <i class="fas fa-jet-fighter"></i> SİFARİŞ
+                                </button>
+                            </div>
+                            <div class="power-bar mt-3">
+                                <div class="power-bar-fill" style="width: 90%;"></div>
+                            </div>
+                            <small style="color: #444; font-size: 0.7rem;">Güc: 90/100</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weapon 5 -->
+                <div class="col-lg-4 col-md-6 weapon-item" data-category="rocket">
+                    <div class="weapon-card" onclick="playSound('explosion')">
+                        <div class="weapon-card-image" style="background: linear-gradient(135deg, #1a0500, #0a0a0a);">
+                            <i class="fas fa-meteor weapon-icon" style="color: var(--war-orange);"></i>
+                            <span class="weapon-badge badge-classified">GİZLİ</span>
+                        </div>
+                        <div class="weapon-card-body">
+                            <div class="weapon-card-category" style="color: var(--war-orange);">Hipersonik Raket</div>
+                            <h3 class="weapon-card-title">HELLFIRE OMEGA</h3>
+                            <p class="weapon-card-desc">Hipersonik manevrləşən raket. Müdafiə sistemlərindən keçmə qabiliyyəti, Mach 10+ sürət.</p>
+                            <div class="weapon-specs">
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--war-orange);">M10+</div>
+                                    <div class="spec-label">Sürət</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--war-orange);">8K</div>
+                                    <div class="spec-label">Mənzil</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: var(--war-orange);">EMP</div>
+                                    <div class="spec-label">Başlıq</div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="weapon-price">$5M</span>
+                                    <span class="weapon-price-old">$7M</span>
+                                </div>
+                                <button class="war-btn" style="padding: 8px 20px; font-size: 0.7rem; background: var(--war-orange); border-color: var(--war-orange); color: #000;" onclick="event.stopPropagation(); orderWeapon('HELLFIRE OMEGA')">
+                                    <i class="fas fa-fire"></i> SİFARİŞ
+                                </button>
+                            </div>
+                            <div class="power-bar mt-3">
+                                <div class="power-bar-fill" style="width: 88%;"></div>
+                            </div>
+                            <small style="color: #444; font-size: 0.7rem;">Güc: 88/100</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weapon 6 -->
+                <div class="col-lg-4 col-md-6 weapon-item" data-category="vehicle">
+                    <div class="weapon-card" onclick="playSound('click')">
+                        <div class="weapon-card-image" style="background: linear-gradient(135deg, #0a1a0a, #0a0a0a);">
+                            <i class="fas fa-helicopter weapon-icon" style="color: #77ff77;"></i>
+                            <span class="weapon-badge badge-warning">ENDİRİM</span>
+                        </div>
+                        <div class="weapon-card-body">
+                            <div class="weapon-card-category" style="color: #77ff77;">Hücum Helikopteri</div>
+                            <h3 class="weapon-card-title">VIPER GHOST AH-99</h3>
+                            <p class="weapon-card-desc">Stealth hücum helikopteri. Gece görüşü, lazer yönlendirmeli raketlər, 30mm top sistemi.</p>
+                            <div class="weapon-specs">
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: #77ff77;">350</div>
+                                    <div class="spec-label">Km/s</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: #77ff77;">16</div>
+                                    <div class="spec-label">Raket</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value" style="color: #77ff77;">30mm</div>
+                                    <div class="spec-label">Top</div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="weapon-price">$45M</span>
+                                    <span class="weapon-price-old">$65M</span>
+                                </div>
+                                <button class="war-btn" style="padding: 8px 20px; font-size: 0.7rem;" onclick="event.stopPropagation(); orderWeapon('VIPER GHOST AH-99')">
+                                    <i class="fas fa-helicopter"></i> SİFARİŞ
+                                </button>
+                            </div>
+                            <div class="power-bar mt-3">
+                                <div class="power-bar-fill" style="width: 82%;"></div>
+                            </div>
+                            <small style="color: #444; font-size: 0.7rem;">Güc: 82/100</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="warning-stripes"></div>
+
+    <!-- Technology Section -->
+    <section class="war-section tech-section" id="tech">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">HƏRBİ <span>TEXNOLOGİYA</span></h2>
+                <p class="section-subtitle">Gələcəyin müharibə texnologiyaları</p>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-lg-3 col-md-6">
+                    <div class="tech-card">
+                        <div class="tech-icon"><i class="fas fa-brain"></i></div>
+                        <h4 class="tech-title">Süni İntellekt</h4>
+                        <p class="tech-desc">AI əsaslı döyüş qərar vermə sistemi. Real vaxtda hədəf analizi və taktiki planlaşdırma.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="tech-card">
+                        <div class="tech-icon"><i class="fas fa-satellite-dish"></i></div>
+                        <h4 class="tech-title">Peyk Kəşfiyyatı</h4>
+                        <p class="tech-desc">Orbital kəşfiyyat peykləri. HD görüntüləmə, SIGINT, termal izləmə sistemləri.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="tech-card">
+                        <div class="tech-icon"><i class="fas fa-shield-halved"></i></div>
+                        <h4 class="tech-title">Lazer Müdafiə</h4>
+                        <p class="tech-desc">Yüksək enerjili lazer silah sistemi. Raket və dron əleyhinə müdafiə qalxanı.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="tech-card">
+                        <div class="tech-icon"><i class="fas fa-robot"></i></div>
+                        <h4 class="tech-title">Robot Əsgərlər</h4>
+                        <p class="tech-desc">Avtonom döyüş robotları. Hər şəraitdə fəaliyyət, süni intellekt qərar vermə.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="tech-card">
+                        <div class="tech-icon"><i class="fas fa-eye"></i></div>
+                        <h4 class="tech-title">Stealth Texnologiya</h4>
+                        <p class="tech-desc">Radar udma materialları, plazma qalxanı, infraqırmızı gizlətmə sistemi.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="tech-card">
+                        <div class="tech-icon"><i class="fas fa-bolt"></i></div>
+                        <h4 class="tech-title">EMP Silahları</h4>
+                        <p class="tech-desc">Elektromaqnit impuls generatorları. Düşmən elektronikasını sıradan çıxarma.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="tech-card">
+                        <div class="tech-icon"><i class="fas fa-network-wired"></i></div>
+                        <h4 class="tech-title">Kiber Müharibə</h4>
+                        <p class="tech-desc">Offensiv və defensiv kiber əməliyyatlar. Şəbəkə müdafiəsi və hücum sistemi.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="tech-card">
+                        <div class="tech-icon"><i class="fas fa-dna"></i></div>
+                        <h4 class="tech-title">Bio Müdafiə</h4>
+                        <p class="tech-desc">Bioloji təhdid aşkarlama, neytrallaşdırma və müdafiə texnologiyaları.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Radar Display -->
+            <div class="row mt-5">
+                <div class="col-lg-6 d-flex align-items-center justify-content-center">
+                    <div class="radar-container">
+                        <div class="radar-line"></div>
+                        <div class="radar-ring" style="width: 80%; height: 80%; top: 10%; left: 10%;"></div>
+                        <div class="radar-ring" style="width: 60%; height: 60%; top: 20%; left: 20%;"></div>
+                        <div class="radar-ring" style="width: 40%; height: 40%; top: 30%; left: 30%;"></div>
+                        <div class="radar-ring" style="width: 20%; height: 20%; top: 40%; left: 40%;"></div>
+                        <div class="radar-dot" style="top: 30%; left: 60%;"></div>
+                        <div class="radar-dot" style="top: 55%; left: 25%; animation-delay: 0.5s;"></div>
+                        <div class="radar-dot" style="top: 70%; left: 70%; animation-delay: 1s;"></div>
+                        <div class="radar-dot" style="top: 20%; left: 35%; animation-delay: 1.5s;"></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div style="padding: 20px;">
+                        <h3 style="font-family: 'Orbitron', monospace; color: var(--war-green); font-size: 1.3rem; text-transform: uppercase; letter-spacing: 3px;">
+                            <i class="fas fa-radar" style="margin-right: 10px;"></i>Radar Sistemi Aktiv
+                        </h3>
+                        <p style="color: #555; margin: 20px 0; line-height: 1.8;">
+                            360° əhatə dairəsi ilə quruda, havada və dənizdə bütün hədəfləri aşkar edən 
+                            yeni nəsil faza massivli radar sistemi. AI dəstəkli hədəf təsnifatı və 
+                            avtomatik izləmə.
+                        </p>
+                        <div class="war-map" style="margin-top: 20px;">
+                            <div style="font-family: 'Orbitron', monospace; color: var(--war-green); font-size: 0.7rem; margin-bottom: 15px;">
+                                ▶ TAKTİKİ XƏRİTƏ | CANLI
+                            </div>
+                            <div class="map-grid" id="warMap">
+                                <!-- Generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nuclear Section -->
+    <section class="war-section" style="background: radial-gradient(circle at center, rgba(255, 200, 0, 0.05), #000); text-align: center;">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-radiation" style="color: var(--war-yellow);"></i> NÜVƏ <span style="color: var(--war-yellow);">PROQRAMI</span></h2>
+                <p class="section-subtitle">Ən yüksək təhlükəsizlik səviyyəsi</p>
+            </div>
+
+            <div class="nuke-counter hud-corners" style="margin: 0 auto;">
+                <div style="font-size: 0.7rem; color: var(--war-yellow); letter-spacing: 5px; margin-bottom: 10px;">NÜVƏ BAŞLIQLARI SAYI</div>
+                <span id="nukeCount">000</span>
+                <div style="font-size: 0.6rem; color: #555; letter-spacing: 3px; margin-top: 10px;">⚠ TƏHLÜKƏSİZLİK SEVİYYƏSİ: MAKSİMUM</div>
+            </div>
+
+            <!-- EKG Line -->
+            <div class="ekg-line" style="margin: 40px auto; max-width: 800px;">
+                <svg width="1600" height="60" viewBox="0 0 1600 60">
+                    <polyline fill="none" stroke="#ff0a0a" stroke-width="2"
+                        points="0,30 100,30 120,30 130,10 140,50 150,20 160,40 170,30 200,30 300,30 320,30 330,10 340,50 350,20 360,40 370,30 400,30 500,30 520,30 530,10 540,50 550,20 560,40 570,30 600,30 700,30 720,30 730,10 740,50 750,20 760,40 770,30 800,30 900,30 920,30 930,10 940,50 950,20 960,40 970,30 1000,30 1100,30 1120,30 1130,10 1140,50 1150,20 1160,40 1170,30 1200,30 1300,30 1320,30 1330,10 1340,50 1350,20 1360,40 1370,30 1400,30 1500,30 1520,30 1530,10 1540,50 1550,20 1560,40 1570,30 1600,30"
+                        style="filter: drop-shadow(0 0 5px #ff0a0a);" />
+                </svg>
+            </div>
+
+            <div class="row g-4 mt-4">
+                <div class="col-md-4">
+                    <div style="background: rgba(255, 200, 0, 0.05); border: 1px solid rgba(255, 200, 0, 0.2); padding: 30px;">
+                        <i class="fas fa-temperature-high" style="font-size: 2rem; color: var(--war-yellow); margin-bottom: 15px;"></i>
+                        <h5 style="font-family: 'Orbitron', monospace; color: var(--war-yellow); font-size: 0.9rem;">TERMONÜVƏ</h5>
+                        <p style="color: #555; font-size: 0.85rem;">Hidrogen bomba texnologiyası. Megatonlarla dağıdıcı güc.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div style="background: rgba(255, 200, 0, 0.05); border: 1px solid rgba(255, 200, 0, 0.2); padding: 30px;">
+                        <i class="fas fa-burst" style="font-size: 2rem; color: var(--war-orange); margin-bottom: 15px;"></i>
+                        <h5 style="font-family: 'Orbitron', monospace; color: var(--war-orange); font-size: 0.9rem;">TAKTİKİ NÜVƏ</h5>
+                        <p style="color: #555; font-size: 0.85rem;">Kiçik miqyaslı nüvə başlıqları. Dəqiq hədəfləmə.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div style="background: rgba(255, 200, 0, 0.05); border: 1px solid rgba(255, 200, 0, 0.2); padding: 30px;">
+                        <i class="fas fa-shield-virus" style="font-size: 2rem; color: var(--war-red); margin-bottom: 15px;"></i>
+                        <h5 style="font-family: 'Orbitron', monospace; color: var(--war-red); font-size: 0.9rem;">RADİASİYA QALXANI</h5>
+                        <p style="color: #555; font-size: 0.85rem;">Anti-radiasiya müdafiə sistemləri və dekontaminasiya.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="warning-stripes"></div>
+
+    <!-- Gallery Section -->
+    <section class="war-section" id="gallery" style="background: #050505;">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">MÜHARİBƏ <span>QALEREYASl</span></h2>
+                <p class="section-subtitle">Döyüş meydanından görüntülər</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="gallery-item" onclick="playSound('explosion')">
+                        <i class="fas fa-explosion gallery-icon"></i>
+                        <div class="gallery-overlay">
+                            <h5 style="font-family: 'Orbitron', monospace; color: var(--war-red); font-size: 0.9rem;">HAVA HÜCUMU</h5>
+                            <p style="color: #666; font-size: 0.8rem;">Strateji bombardman əməliyyatı</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="gallery-item" onclick="playSound('explosion')">
+                        <i class="fas fa-tank-water gallery-icon"></i>
+                        <div class="gallery-overlay">
+                            <h5 style="font-family: 'Orbitron', monospace; color: var(--war-orange); font-size: 0.9rem;">TANK DÖYÜŞÜ</h5>
+                            <p style="color: #666; font-size: 0.8rem;">Zirehli birlik irəliləyişi</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="gallery-item" onclick="playSound('gunshot')">
+                        <i class="fas fa-person-rifle gallery-icon"></i>
+                        <div class="gallery-overlay">
+                            <h5 style="font-family: 'Orbitron', monospace; color: var(--war-green); font-size: 0.9rem;">XÜSUSİ ƏMƏLİYYAT</h5>
+                            <p style="color: #666; font-size: 0.8rem;">Gizli kəşfiyyat missiyası</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="gallery-item" style="height: 350px;" onclick="playSound('nuke')">
+                        <i class="fas fa-cloud-bolt gallery-icon" style="font-size: 5rem;"></i>
+                        <div class="gallery-overlay">
+                            <h5 style="font-family: 'Orbitron', monospace; color: var(--war-yellow); font-size: 1rem;">NÜVƏ SINAGI</h5>
+                            <p style="color: #666; font-size: 0.85rem;">Göbələk buludu - Test sahəsi</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="gallery-item" style="height: 350px;" onclick="playSound('explosion')">
+                        <i class="fas fa-ship gallery-icon" style="font-size: 5rem;"></i>
+                        <div class="gallery-overlay">
+                            <h5 style="font-family: 'Orbitron', monospace; color: var(--neon-blue); font-size: 1rem;">DƏNİZ ƏMƏLİYYATI</h5>
+                            <p style="color: #666; font-size: 0.85rem;">Hərbi donanma hücum əməliyyatı</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="war-section" id="timeline" style="background: linear-gradient(180deg, #0a0a0a, #050505);">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">MÜHARİBƏ <span>TARİXÇƏSİ</span></h2>
+                <p class="section-subtitle">Əsas hadisələr</p>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2020</div>
+                        <h4 class="timeline-title">Kiber Döyüş Mərkəzi</h4>
+                        <p class="timeline-desc">İlk AI əsaslı kiber müharibə komandanlıq mərkəzinin yaradılması.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2021</div>
+                        <h4 class="timeline-title">Hipersonik Raket Testi</h4>
+                        <p class="timeline-desc">Mach 10 sürətli hipersonik manevrləşən raketin uğurlu sınağı.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2022</div>
+                        <h4 class="timeline-title">Avtonom Döyüş Dronları</h4>
+                        <p class="timeline-desc">Süni intellektlə idarə olunan avtonom dron ordusunun istifadəyə verilməsi.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2023</div>
+                        <h4 class="timeline-title">Lazer Müdafiə Sistemi</h4>
+                        <p class="timeline-desc">100kW gücündə lazer silah sisteminin hərbi qüvvələrə inteqrasiyası.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2024</div>
+                        <h4 class="timeline-title">6-cı Nəsil Döyüş Təyyarəsi</h4>
+                        <p class="timeline-desc">PHANTOM F-77 stealth döyüş təyyarəsinin ilk uçuşu.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2025</div>
+                        <h4 class="timeline-title">Kosmik Müdafiə Qalxanı</h4>
+                        <p class="timeline-desc">Orbital raket əleyhinə müdafiə sisteminin aktivləşdirilməsi.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="warning-stripes"></div>
+
+    <!-- Contact Section -->
+    <section class="war-section contact-section" id="contact">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">ƏLAQƏ <span>MƏRKƏZİ</span></h2>
+                <p class="section-subtitle">Bizimlə əlaqə saxlayın</p>
+            </div>
+
+            <div class="row g-5">
+                <div class="col-lg-6">
+                    <form class="war-form" onsubmit="submitForm(event)">
+                        <div class="mb-3">
+                            <label>Ad Soyad</label>
+                            <input type="text" class="form-control" placeholder="Adınızı daxil edin..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label>E-poçt</label>
+                            <input type="email" class="form-control" placeholder="email@domain.com" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Kateqoriya</label>
+                            <select class="form-control">
+                                <option value="">Seçin...</option>
+                                <option>Raket Sistemləri</option>
+                                <option>Nüvə Texnologiyası</option>
+                                <option>Odlu Silahlar</option>
+                                <option>Hərbi Nəqliyyat</option>
+                                <option>Kiber Müdafiə</option>
+                                <option>Digər</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label>Mesaj</label>
+                            <textarea class="form-control" rows="5" placeholder="Mesajınızı yazın..." required></textarea>
+                        </div>
+                        <button type="submit" class="war-btn w-100" onclick="playSound('click')">
+                            <i class="fas fa-paper-plane"></i> MESAJ GÖNDƏR
+                        </button>
+                    </form>
+                </div>
+                <div class="col-lg-6">
+                    <div style="padding: 20px;">
+                        <div style="background: #111; border: 1px solid #222; padding: 30px; margin-bottom: 20px;">
+                            <h5 style="font-family: 'Orbitron', monospace; color: var(--war-red); font-size: 0.9rem; margin-bottom: 15px;">
+                                <i class="fas fa-map-marker-alt"></i> QƏRARGah
+                            </h5>
+                            <p style="color: #555;">Məxfi Hərbi Baza, Sektor 7<br>Koordinatlar: [GİZLİ]</p>
+                        </div>
+                        <div style="background: #111; border: 1px solid #222; padding: 30px; margin-bottom: 20px;">
+                            <h5 style="font-family: 'Orbitron', monospace; color: var(--war-red); font-size: 0.9rem; margin-bottom: 15px;">
+                                <i class="fas fa-phone"></i> TƏHLÜKƏSİZ XƏTT
+                            </h5>
+                            <p style="color: #555;">Şifrəli Kanal: +XX-XXX-XXX-XXXX<br>24/7 Aktiv</p>
+                        </div>
+                        <div style="background: #111; border: 1px solid #222; padding: 30px; margin-bottom: 20px;">
+                            <h5 style="font-family: 'Orbitron', monospace; color: var(--war-red); font-size: 0.9rem; margin-bottom: 15px;">
+                                <i class="fas fa-lock"></i> ŞİFRƏLİ E-POÇT
+                            </h5>
+                            <p style="color: #555;">command@warzone.mil<br>PGP şifrələmə aktiv</p>
+                        </div>
+                        <div style="background: #111; border: 1px solid #222; padding: 30px;">
+                            <h5 style="font-family: 'Orbitron', monospace; color: var(--war-green); font-size: 0.9rem; margin-bottom: 15px;">
+                                <i class="fas fa-signal"></i> SİSTEM STATUSU
+                            </h5>
+                            <div style="color: #555;">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Radar Sistemi</span>
+                                    <span style="color: var(--war-green);">● ONLİNE</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Müdafiə Qalxanı</span>
+                                    <span style="color: var(--war-green);">● AKTİV</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Silah Sistemləri</span>
+                                    <span style="color: var(--war-yellow);">● HAZIR</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Nüvə Proqramı</span>
+                                    <span style="color: var(--war-red);">● BLOKLANIB</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="war-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="footer-logo">⚔ WAR ZONE</div>
+                    <p style="color: #444; margin-top: 15px; font-size: 0.9rem; line-height: 1.8;">
+                        Müharibə texnologiyaları sahəsində qlobal lider. Ən müasir hərbi 
+                        avadanlıq və müdafiə sistemləri.
+                    </p>
+                    <div class="footer-social mt-3">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-telegram"></i></a>
+                        <a href="#"><i class="fab fa-discord"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6 style="font-family: 'Orbitron', monospace; color: var(--war-red); font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 20px;">SİLAHLAR</h6>
+                    <div class="footer-links">
+                        <a href="#">Raketlər</a>
+                        <a href="#">Nüvə Başlıqları</a>
+                        <a href="#">Odlu Silahlar</a>
+                        <a href="#">Döyüş Təyyarələri</a>
+                        <a href="#">Dronlar</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6 style="font-family: 'Orbitron', monospace; color: var(--war-red); font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 20px;">TEXNOLOGİYA</h6>
+                    <div class="footer-links">
+                        <a href="#">Süni İntellekt</a>
+                        <a href="#">Kiber Müdafiə</a>
+                        <a href="#">Stealth</a>
+                        <a href="#">Lazer Silahlar</a>
+                        <a href="#">Robot Əsgərlər</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6 style="font-family: 'Orbitron', monospace; color: var(--war-red); font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 20px;">HAQQIMIZDA</h6>
+                    <div class="footer-links">
+                        <a href="#">Missiyamız</a>
+                        <a href="#">Komandamız</a>
+                        <a href="#">Tarixçə</a>
+                        <a href="#">Karyera</a>
+                        <a href="#">Əlaqə</a>
+                    </div>
+                </div>
+                <div class="col-lg-2">
+                    <h6 style="font-family: 'Orbitron', monospace; color: var(--war-red); font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 20px;">DƏSTƏK</h6>
+                    <div class="footer-links">
+                        <a href="#">FAQ</a>
+                        <a href="#">Texniki Dəstək</a>
+                        <a href="#">Sənədlər</a>
+                        <a href="#">Təlim</a>
+                        <a href="#">Lisenziya</a>
+                    </div>
+                </div>
+            </div>
+            <hr style="border-color: #1a1a1a; margin: 40px 0 20px;">
+            <div class="text-center">
+                <p style="color: #333; font-family: 'Orbitron', monospace; font-size: 0.7rem; letter-spacing: 3px;">
+                    ⚠ BU SAYT YALNIZ NÜMAYİŞ MƏQSƏDLIDIR | REAL SİLAH SATIŞI APARILMIR ⚠
+                </p>
+                <p style="color: #222; font-size: 0.8rem;">
+                    © 2025 WAR ZONE - Bütün hüquqlar qorunur. | Dizayn & İnkişaf
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Sound Toggle Button -->
+    <div class="sound-toggle" id="soundToggle" onclick="toggleSound()">
+        <i class="fas fa-volume-up" id="soundIcon"></i>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="modal fade modal-war" id="orderModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="font-family: 'Orbitron', monospace; color: var(--war-red); font-size: 1rem;">
+                        <i class="fas fa-shopping-cart"></i> SİFARİŞ TƏSDİQİ
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" style="text-align: center; padding: 40px;">
+                    <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--war-green); margin-bottom: 20px;"></i>
+                    <h4 style="font-family: 'Orbitron', monospace; color: #fff; font-size: 1rem;" id="orderWeaponName"></h4>
+                    <p style="color: #555; margin-top: 15px;">Sifarişiniz qeydə alındı. Təhlükəsiz kanaldan sizinlə əlaqə saxlanacaq.</p>
+                    <div style="background: #0a0a0a; border: 1px solid #222; padding: 15px; margin-top: 20px; font-family: 'Orbitron', monospace; color: var(--war-green); font-size: 0.8rem;">
+                        SİFARİŞ ID: #<span id="orderId"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="war-btn" data-bs-dismiss="modal" style="padding: 10px 30px; font-size: 0.8rem;">BAĞLA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==================== AUDIO SYSTEM ====================
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+
+            switch(type) {
+                case 'explosion':
+                    playExplosion();
+                    break;
+                case 'gunshot':
+                    playGunshot();
+                    break;
+                case 'click':
+                    playClick();
+                    break;
+                case 'nuke':
+                    playNuke();
+                    break;
+                case 'alarm':
+                    playAlarm();
+                    break;
+            }
+        }
+
+        function playExplosion() {
+            const duration = 1.5;
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                const t = i / audioCtx.sampleRate;
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 3) * 0.5;
+                data[i] += Math.sin(t * 50) * Math.exp(-t * 5) * 0.3;
+            }
+
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            const gain = audioCtx.createGain();
+            gain.gain.value = 0.3;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 500;
+            source.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            source.start();
+            document.body.classList.add('screen-shake');
+            setTimeout(() => document.body.classList.remove('screen-shake'), 500);
+        }
+
+        function playGunshot() {
+            const duration = 0.3;
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                const t = i / audioCtx.sampleRate;
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 20) * 0.8;
+            }
+
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            const gain = audioCtx.createGain();
+            gain.gain.value = 0.2;
+            source.connect(gain);
+            gain.connect(audioCtx.destination);
+            source.start();
+        }
+
+        function playClick() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.value = 1000;
+            osc.type = 'square';
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playNuke() {
+            const duration = 3;
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                const t = i / audioCtx.sampleRate;
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 1.5) * 0.5;
+                data[i] += Math.sin(t * 30) * Math.exp(-t * 2) * 0.4;
+                data[i] += Math.sin(t * 15) * Math.exp(-t * 1) * 0.2;
+            }
+
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            const gain = audioCtx.createGain();
+            gain.gain.value = 0.3;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 300;
+            source.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            source.start();
+
+            // White flash
+            const flash = document.createElement('div');
+            flash.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:99999;pointer-events:none;';
+            document.body.appendChild(flash);
+            flash.animate([{opacity:1},{opacity:0}], {duration:1500, easing:'ease-out'}).onfinish = () => flash.remove();
+
+            document.body.classList.add('screen-shake');
+            setTimeout(() => document.body.classList.remove('screen-shake'), 1000);
+        }
+
+        function playAlarm() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.value = 800;
+            osc.type = 'sawtooth';
+            gain.gain.value = 0.05;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+
+            let freq = 800;
+            const interval = setInterval(() => {
+                freq = freq === 800 ? 600 : 800;
+                osc.frequency.value = freq;
+            }, 300);
+
+            setTimeout(() => {
+                clearInterval(interval);
+                osc.stop();
+            }, 1500);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = soundEnabled ? 'fas fa-volume-up' : 'fas fa-volume-mute';
+            if (soundEnabled) playSound('click');
+        }
+
+        // ==================== PARTICLE CANVAS ====================
+        const canvas = document.getElementById('warCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.color = Math.random() > 0.7 ? '#ff0a0a' : (Math.random() > 0.5 ? '#ff6600' : '#333');
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        for (let i = 0; i < 150; i++) {
+            particles.push(new Particle());
+        }
+
+        function connectParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(255, 10, 10, ${0.1 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            connectParticles();
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+
+        // ==================== EXPLOSION CANVAS (Click Effects) ====================
+        const expCanvas = document.getElementById('explosionCanvas');
+        const expCtx = expCanvas.getContext('2d');
+        expCanvas.width = window.innerWidth;
+        expCanvas.height = window.innerHeight;
+
+        const explosions = [];
+
+        class ExplosionParticle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.life = 1;
+                this.decay = Math.random() * 0.03 + 0.02;
+                this.size = Math.random() * 4 + 1;
+                this.color = `hsl(${Math.random() * 40}, 100%, ${50 + Math.random() * 30}%)`;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.1;
+                this.life -= this.decay;
+                this.size *= 0.98;
+            }
+
+            draw() {
+                expCtx.beginPath();
+                expCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                expCtx.fillStyle = this.color;
+                expCtx.globalAlpha = this.life;
+                expCtx.fill();
+                expCtx.globalAlpha = 1;
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            for (let i = 0; i < 30; i++) {
+                explosions.push(new ExplosionParticle(e.clientX, e.clientY));
+            }
+        });
+
+        function animateExplosions() {
+            expCtx.clearRect(0, 0, expCanvas.width, expCanvas.height);
+            for (let i = explosions.length - 1; i >= 0; i--) {
+                explosions[i].update();
+                explosions[i].draw();
+                if (explosions[i].life <= 0) {
+                    explosions.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animateExplosions);
+        }
+
+        animateExplosions();
+
+        // ==================== RESIZE ====================
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            expCanvas.width = window.innerWidth;
+            expCanvas.height = window.innerHeight;
+        });
+
+        // ==================== PRELOADER ====================
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('hidden');
+                setTimeout(() => {
+                    playSound('alarm');
+                }, 500);
+            }, 3500);
+        });
+
+        // ==================== COUNTER ANIMATION ====================
+        function animateCounters() {
+            const counters = document.querySelectorAll('[data-count]');
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-count'));
+                const duration = 2000;
+                const startTime = Date.now();
+
+                function update() {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    counter.textContent = Math.floor(target * eased);
+                    if (progress < 1) requestAnimationFrame(update);
+                }
+
+                update();
+            });
+        }
+
+        // Intersection Observer for counters
+        const observerOptions = { threshold: 0.5 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounters();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.dash-card, .stat-item').forEach(el => observer.observe(el));
+
+        // ==================== TYPING EFFECT ====================
+        const typingTexts = [
+            'Silah sistemləri yüklənir...',
+            'Radar aktivləşdirilir...',
+            'Hədəf axtarışı başladı...',
+            'Müdafiə qalxanı aktiv...',
+            'Nüvə başlıqları hazır...',
+            'Kiber müdafiə aktiv...',
+            'Kəşfiyyat peykləri online...',
+            'AI döyüş sistemi hazır...'
+        ];
+
+        let textIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function typeEffect() {
+            const currentText = typingTexts[textIndex];
+            const typingEl = document.getElementById('typingText');
+
+            if (isDeleting) {
+                typingEl.textContent = currentText.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typingEl.textContent = currentText.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let speed = isDeleting ? 30 : 80;
+
+            if (!isDeleting && charIndex === currentText.length) {
+                speed = 2000;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                textIndex = (textIndex + 1) % typingTexts.length;
+                speed = 500;
+            }
+
+            setTimeout(typeEffect, speed);
+        }
+
+        typeEffect();
+
+        // ==================== COUNTDOWN TIMER ====================
+        function updateCountdown() {
+            const target = new Date();
+            target.setDate(target.getDate() + 7);
+
+            function tick() {
+                const now = new Date();
+                const diff = target - now;
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('countDays').textContent = String(days).padStart(2, '0');
+                document.getElementById('countHours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('countMins').textContent = String(mins).padStart(2, '0');
+                document.getElementById('countSecs').textContent = String(secs).padStart(2, '0');
+
+                requestAnimationFrame(tick);
+            }
+
+            tick();
+        }
+
+        updateCountdown();
+
+        // ==================== NUKE COUNTER ====================
+        function animateNukeCounter() {
+            const nukeEl = document.getElementById('nukeCount');
+            let count = 0;
+            const target = 18;
+            const interval = setInterval(() => {
+                count++;
+                nukeEl.textContent = String(count).padStart(3, '0');
+                if (count >= target) clearInterval(interval);
+            }, 100);
+        }
+
+        const nukeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateNukeCounter();
+                    nukeObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.getElementById('nukeCount')?.parentElement && 
+            nukeObserver.observe(document.getElementById('nukeCount').parentElement);
+
+        // ==================== WAR MAP ====================
+        const mapGrid = document.getElementById('warMap');
+        for (let i = 0; i < 64; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'map-cell';
+            if (Math.random() > 0.7) cell.classList.add('active');
+            cell.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.classList.toggle('active');
+                playSound('click');
+            });
+            mapGrid.appendChild(cell);
+        }
+
+        // Random map activity
+        setInterval(() => {
+            const cells = document.querySelectorAll('.map-cell');
+            const randomCell = cells[Math.floor(Math.random() * cells.length)];
+            randomCell.classList.toggle('active');
+        }, 1000);
+
+        // ==================== FILTER WEAPONS ====================
+        function filterWeapons(category) {
+            const items = document.querySelectorAll('.weapon-item');
+            items.forEach(item => {
+                if (category === 'all' || item.getAttribute('data-category') === category) {
+                    item.style.display = 'block';
+                    item.style.animation = 'fadeIn 0.5s ease';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // ==================== ORDER WEAPON ====================
+        function orderWeapon(name) {
+            document.getElementById('orderWeaponName').textContent = name;
+            document.getElementById('orderId').textContent = 'WZ-' + Math.floor(Math.random() * 900000 + 100000);
+            new bootstrap.Modal(document.getElementById('orderModal')).show();
+            playSound('click');
+        }
+
+        // ==================== FORM SUBMIT ====================
+        function submitForm(e) {
+            e.preventDefault();
+            playSound('click');
+            alert('✅ Mesajınız uğurla göndərildi!\n\nTəhlükəsiz kanaldan sizinlə əlaqə saxlanacaq.');
+            e.target.reset();
+        }
+
+        // ==================== SMOOTH SCROLL ====================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                playSound('click');
+            });
+        });
+
+        // ==================== SCROLL ANIMATIONS ====================
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.weapon-card, .tech-card, .gallery-item, .timeline-content, .dash-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            scrollObserver.observe(el);
+        });
+
+        // ==================== NAVBAR SCROLL EFFECT ====================
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.war-navbar');
+            if (window.scrollY > 100) {
+                navbar.style.boxShadow = '0 5px 30px rgba(255, 10, 10, 0.5)';
+                navbar.style.borderBottomColor = 'var(--war-orange)';
+            } else {
+                navbar.style.boxShadow = '0 5px 30px rgba(255, 10, 10, 0.3)';
+                navbar.style.borderBottomColor = 'var(--war-red)';
+            }
+        });
+
+        // ==================== POWER BAR ANIMATION ====================
+        const barObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const fill = entry.target.querySelector('.power-bar-fill');
+                    if (fill) {
+                        const width = fill.style.width;
+                        fill.style.width = '0%';
+                        setTimeout(() => { fill.style.width = width; }, 200);
+                    }
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.power-bar').forEach(bar => barObserver.observe(bar));
+
+        // ==================== Random War Effects ====================
+        setInterval(() => {
+            if (Math.random() > 0.8) {
+                const flash = document.createElement('div');
+                flash.style.cssText = `
+                    position: fixed;
+                    top: 0; left: 0;
+                    width: 100%; height: 100%;
+                    background: rgba(255, 10, 10, 0.03);
+                    z-index: 9996;
+                    pointer-events: none;
+                `;
+                document.body.appendChild(flash);
+                flash.animate([{opacity: 1}, {opacity: 0}], {duration: 200}).onfinish = () => flash.remove();
+            }
+        }, 5000);
+
+        // ==================== Console Easter Egg ====================
+        console.log('%c⚔ WAR ZONE TERMINAL ⚔', 'color: #ff0a0a; font-size: 2rem; font-weight: bold; text-shadow: 0 0 10px #ff0a0a;');
+        console.log('%cSistem Aktiv | Təhlükəsizlik: Maksimum', 'color: #00ff41; font-size: 1rem;');
+        console.log('%c⚠ İcazəsiz giriş cəhdi qeydə alınır!', 'color: #ffcc00; font-size: 0.8rem;');
+    </script>
+</body>
+</html>
